@@ -1,0 +1,78 @@
+# memories-backend
+
+Spring Boot 4.1 / Java 21 REST API for an Memories Android client.
+
+Packages are feature-based: `com.example.memories_backend.feature.<feature>.<layer>`.
+Cross-cutting code lives in `common/`.
+
+Run it:
+
+```bash
+./mvnw spring-boot:run
+```
+
+Storage is in-memory H2, so there is no database to install and a restart wipes it. There are no
+profiles: moving to PostgreSQL is a datasource change in `application.properties`.
+
+## Code documentation
+
+Keep docs short. Verbose docs make the codebase slower to read, not clearer.
+
+- **Class and method javadoc: 2 lines maximum.** Say what it does. Nothing else.
+- **Say what it returns**, when the signature does not already make it obvious.
+- **List status codes bare**: `200; 409 taken; 400 invalid`. Never explain what a status code
+  means or why it was chosen.
+- **No field docs** on records, entities or classes. Document a field only when the name genuinely
+  is not enough — timestamps are the usual case, because which clock it came from and whether it
+  can be trusted are not visible from the name.
+- **No rationale, no alternatives, no history, no tradeoffs** in docs.
+- Do not restate the method name in prose. `/** Registers a user. */` above `register` is noise.
+- When a line is load-bearing in a way the next reader would casually undo, leave a **single-line**
+  `//` comment on that line. One line, not a paragraph, and only where a real bug follows from
+  removing it.
+
+Good:
+
+```java
+/** Claims the caller's unique handle, once. 200; 409 taken or already set; 400 invalid. */
+@PatchMapping("/me/username")
+```
+
+Too much:
+
+```java
+/**
+ * Claims the caller's public handle - the only thing another person can type to
+ * address them, since displayName is not unique, the id is a UUID and the email
+ * is private.
+ *
+ * <p>Authenticated, but deliberately NOT gated on SOCIAL: a user with no handle
+ * must obviously be able to reach this. Falls under anyRequest().authenticated()
+ * in SecurityConfig, so it needs no matcher of its own.
+ *
+ * <p>200 on success; 409 if taken, reserved or already set; 400 if malformed.
+ */
+```
+
+## API
+
+Auth is stateless HTTP Basic; the login identifier is the **email**, not the username.
+There is no session and no token, so every request carries the credentials.
+
+| Endpoint | Auth | Returns |
+|---|---|---|
+| `POST /api/register` | public | 201; 409 email taken; 400 invalid |
+| `POST /api/login` | basic | 200; 401 unauthenticated |
+| `PATCH /api/me/username` | basic | 200; 409 taken or already set; 400 invalid |
+| `POST /api/logout` | public | 204 |
+
+Every error response is an `ApiError`. `username` is null until the user claims one, and a user
+without one gets no `SOCIAL` authority, so they cannot take part in anything shared.
+
+## Rules
+
+- Never return `User` or `AppUserDetails` from a controller — both expose the password hash. Use
+  `UserResponse`.
+- Never put `role` or a server timestamp in a response.
+- `local*` timestamps are client-supplied and untrusted. Sort, paginate and authorize on
+  `server*` only.
