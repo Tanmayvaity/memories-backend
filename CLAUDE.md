@@ -77,3 +77,10 @@ Every error response is an `ApiError`. `username` is reserved and always null; n
 - Never put `role` or a server timestamp in a response.
 - `local*` timestamps are client-supplied and untrusted. Sort, paginate and authorize on
   `server*` only.
+
+## Git commit rules
+
+- **Always ask before committing.** Show what is staged and the proposed message, then wait for a
+  yes. This covers `--amend` too.
+- **Conventional Commits, subject line only.** No body, no `Co-Authored-By` trailer.
+- Keep the subject to the change that matters. Do not catalogue everything in the diff.
