@@ -1,7 +1,6 @@
 package com.example.memories_backend.feature.auth.security;
 
 import java.time.OffsetDateTime;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -21,9 +20,6 @@ public record AppUserDetails(UUID id, String email, String username, String disp
 		String passwordHash, Role role, boolean enabled, OffsetDateTime localCreatedAt,
 		OffsetDateTime localUpdatedAt) implements UserDetails {
 
-	/** Granted only once a handle is claimed. Check with hasAuthority, not hasRole. */
-	public static final String SOCIAL_AUTHORITY = "SOCIAL";
-
 	public AppUserDetails(User user) {
 		this(user.getId(), user.getEmail(), user.getUsername(), user.getDisplayName(),
 				user.getPasswordHash(), user.getRole(), user.isEnabled(),
@@ -42,16 +38,11 @@ public record AppUserDetails(UUID id, String email, String username, String disp
 		return this.passwordHash;
 	}
 
-	/** Returns ROLE_&lt;role&gt;, plus SOCIAL when a handle is set. */
+	/** Returns ROLE_&lt;role&gt;. */
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
-		List<GrantedAuthority> authorities = new ArrayList<>(2);
 		// "ROLE_" is prepended here and only here.
-		authorities.add(new SimpleGrantedAuthority("ROLE_" + this.role.name()));
-		if (this.username != null) {
-			authorities.add(new SimpleGrantedAuthority(SOCIAL_AUTHORITY));
-		}
-		return List.copyOf(authorities);
+		return List.of(new SimpleGrantedAuthority("ROLE_" + this.role.name()));
 	}
 
 	@Override

@@ -63,11 +63,12 @@ There is no session and no token, so every request carries the credentials.
 |---|---|---|
 | `POST /api/register` | public | 201; 409 email taken; 400 invalid |
 | `POST /api/login` | basic | 200; 401 unauthenticated |
-| `PATCH /api/me/username` | basic | 200; 409 taken or already set; 400 invalid |
 | `POST /api/logout` | public | 204 |
 
-Every error response is an `ApiError`. `username` is null until the user claims one, and a user
-without one gets no `SOCIAL` authority, so they cannot take part in anything shared.
+Interactive docs are at `/swagger-ui.html`, the raw OpenAPI document at `/v3/api-docs`. Both are
+public and both are switched off with the `springdoc.*.enabled` properties.
+
+Every error response is an `ApiError`. `username` is reserved and always null; nothing sets it.
 
 ## Rules
 

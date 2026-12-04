@@ -10,12 +10,22 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 
+import io.swagger.v3.oas.annotations.enums.SecuritySchemeType;
+import io.swagger.v3.oas.annotations.security.SecurityScheme;
 import jakarta.servlet.DispatcherType;
 
 /** Stateless HTTP Basic auth: register and logout are public, everything else needs credentials. */
 @Configuration
 @EnableWebSecurity
+@SecurityScheme(
+	name = SecurityConfig.BASIC_AUTH,
+	type = SecuritySchemeType.HTTP,
+	scheme = "basic",
+	description = "Authentication is handled using HTTP Basic Authentication, with users providing their email address and password to authenticate.")
 public class SecurityConfig {
+
+	/** Names the scheme in the OpenAPI document. @SecurityRequirement needs a constant. */
+	public static final String BASIC_AUTH = "basicAuth";
 
 	@Bean
 	SecurityFilterChain apiSecurityFilterChain(HttpSecurity http,
@@ -38,9 +48,10 @@ public class SecurityConfig {
 				.requestMatchers(HttpMethod.POST, "/api/register").permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/logout").permitAll()
 
-				// Social endpoints go here as they are built, gated on a claimed handle:
-				// .requestMatchers("/api/memories/*/share")
-				//     .hasAuthority(AppUserDetails.SOCIAL_AUTHORITY)
+				// The API docs are open; gate or drop springdoc before this is public.
+				// .yaml is a suffix, not a segment, so /v3/api-docs/** does not cover it.
+				.requestMatchers("/v3/api-docs", "/v3/api-docs.yaml", "/v3/api-docs/**",
+					"/swagger-ui.html", "/swagger-ui/**").permitAll()
 
 				.anyRequest().authenticated())
 

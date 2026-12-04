@@ -1,10 +1,6 @@
 package com.example.memories_backend.feature.auth.service;
 
-import java.time.Instant;
-import java.time.ZoneOffset;
 import java.util.Locale;
-import java.util.Set;
-import java.util.UUID;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -12,26 +8,17 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.memories_backend.feature.auth.dto.RegisterRequest;
-import com.example.memories_backend.feature.auth.dto.SetUsernameRequest;
 import com.example.memories_backend.feature.auth.dto.UserResponse;
 import com.example.memories_backend.feature.auth.entity.Role;
 import com.example.memories_backend.feature.auth.entity.User;
 import com.example.memories_backend.feature.auth.exception.DuplicateCredentialException;
 import com.example.memories_backend.feature.auth.repository.UserRepository;
 
-/** Account creation and handle claiming. */
+/** Account creation. */
 @Service
 public class AuthService {
 
 	private static final int MAX_DISPLAY_NAME = 100;
-
-	private static final String USERNAME_UNAVAILABLE = "Username is not available";
-
-	/** Handles a client must never claim: they collide with route segments or invite phishing. */
-	private static final Set<String> RESERVED_USERNAMES = Set.of(
-			"me", "admin", "administrator", "root", "system", "support", "help",
-			"api", "auth", "login", "register", "logout", "user", "users",
-			"memories", "settings", "about", "privacy", "terms", "null", "undefined");
 
 	private final UserRepository userRepository;
 
@@ -43,7 +30,7 @@ public class AuthService {
 	}
 
 	/**
-	 * Creates an account with a derived display name and no handle.
+	 * Creates an account with a derived display name.
 	 * Returns the new user; throws DuplicateCredentialException if the email is registered.
 	 */
 	@Transactional
@@ -66,42 +53,6 @@ public class AuthService {
 		}
 		catch (DataIntegrityViolationException ex) {
 			throw new DuplicateCredentialException("Email is already registered");
-		}
-	}
-
-	/**
-	 * Claims the caller's handle, once.
-	 * Returns the updated user; throws DuplicateCredentialException if taken, reserved or set.
-	 */
-	@Transactional
-	public UserResponse setUsername(UUID userId, SetUsernameRequest request) {
-		String username = request.username().trim().toLowerCase(Locale.ROOT);
-
-		// Same status and message as "taken", so a probe cannot spot a reserved name.
-		if (RESERVED_USERNAMES.contains(username)) {
-			throw new DuplicateCredentialException(USERNAME_UNAVAILABLE);
-		}
-
-		User user = this.userRepository.findById(userId)
-			.orElseThrow(() -> new IllegalStateException("Authenticated user no longer exists"));
-
-		// Read-modify-write: one user racing themselves gets last-write-wins. Accepted.
-		if (user.getUsername() != null) {
-			throw new DuplicateCredentialException("Username is already set");
-		}
-
-		if (this.userRepository.existsByUsername(username)) {
-			throw new DuplicateCredentialException(USERNAME_UNAVAILABLE);
-		}
-
-		user.setUsername(username);
-		user.setLocalUpdatedAt(Instant.now().atOffset(ZoneOffset.UTC));
-
-		try {
-			return UserResponse.from(this.userRepository.saveAndFlush(user));
-		}
-		catch (DataIntegrityViolationException ex) {
-			throw new DuplicateCredentialException(USERNAME_UNAVAILABLE);
 		}
 	}
 
