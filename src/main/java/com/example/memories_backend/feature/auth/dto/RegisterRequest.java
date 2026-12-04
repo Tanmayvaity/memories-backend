@@ -5,11 +5,12 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** Registration body. Display name is derived server-side; the handle is claimed later. */
+/** Registration body. Display name is derived server-side. */
 public record RegisterRequest(
 
 		@NotBlank(message = "email is required")
-		@Email(message = "email must be a valid address")
+		// regexp is applied on top of the built-in check, which alone accepts a dotless domain.
+		@Email(regexp = ".+@.+\\.[A-Za-z]{2,}", message = "email must be a valid address")
 		@Size(max = 254, message = "email must be at most 254 characters")
 		@Schema(example = "ana@example.com")
 		String email,

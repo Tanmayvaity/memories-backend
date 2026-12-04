@@ -2,6 +2,8 @@ package com.example.memories_backend.feature.auth;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
@@ -70,6 +72,34 @@ class AuthControllerTest {
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.fieldErrors.email").exists())
 			.andExpect(jsonPath("$.fieldErrors.password").exists());
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "a@b", "x@localhost", "foo@example" })
+	void registerRejectsAnEmailWhoseDomainHasNoDot(String email) throws Exception {
+		// The built-in @Email check passes all of these; only its regexp rejects them.
+		this.mockMvc.perform(post("/api/register").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"email\":\"" + email + "\",\"password\":\"secret12\"}"))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.fieldErrors.email").value("email must be a valid address"));
+	}
+
+	@ParameterizedTest
+	@ValueSource(strings = { "a@b.co", "first.last+tag@sub.example.co.uk" })
+	void registerAcceptsAShortTldAPlusTagAndAMultiLevelDomain(String email) throws Exception {
+		this.mockMvc.perform(post("/api/register").contentType(MediaType.APPLICATION_JSON)
+				.content("{\"email\":\"" + email + "\",\"password\":\"secret12\"}"))
+			.andExpect(status().isCreated());
+	}
+
+	@Test
+	void registerStillRejectsAMalformedAddressThatTheRegexpAloneWouldAccept() throws Exception {
+		// regexp adds to the built-in check rather than replacing it: ".+@.+\..{2,}" matches this.
+		this.mockMvc.perform(post("/api/register").contentType(MediaType.APPLICATION_JSON)
+				.content("""
+						{"email":"foo@@example.com","password":"secret12"}"""))
+			.andExpect(status().isBadRequest())
+			.andExpect(jsonPath("$.fieldErrors.email").exists());
 	}
 
 	@Test
