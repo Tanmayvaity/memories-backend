@@ -5,7 +5,7 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
-/** Registration body. Display name is derived server-side. */
+/** Body of POST /api/register. */
 public record RegisterRequest(
 
 		@NotBlank(message = "email is required")
@@ -24,6 +24,6 @@ public record RegisterRequest(
 	/** Masks the password; the generated toString would print it. */
 	@Override
 	public String toString() {
-		return "RegisterRequest[email=" + this.email + ", password=***]";
+		return "RegisterRequest[email=" + email + ", password=***]";
 	}
 }

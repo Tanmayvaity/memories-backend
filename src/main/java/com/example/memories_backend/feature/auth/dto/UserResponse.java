@@ -8,10 +8,7 @@ import com.example.memories_backend.feature.auth.security.AppUserDetails;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-/**
- * The only shape in which a user is written to the wire: no hash, no role, no server times.
- * Never return User or AppUserDetails from a controller instead; both expose the hash.
- */
+/** The caller-safe view of a user, returned by register and login. */
 public record UserResponse(UUID id, String email,
 		@Schema(description = "Reserved; always null") String username,
 		String displayName,
@@ -22,8 +19,8 @@ public record UserResponse(UUID id, String email,
 				user.getDisplayName(), user.getLocalCreatedAt(), user.getLocalUpdatedAt());
 	}
 
-	public static UserResponse from(AppUserDetails principal) {
-		return new UserResponse(principal.id(), principal.email(), principal.username(),
-				principal.displayName(), principal.localCreatedAt(), principal.localUpdatedAt());
+	public static UserResponse from(AppUserDetails userDetails) {
+		return new UserResponse(userDetails.id(), userDetails.email(), userDetails.username(),
+				userDetails.displayName(), userDetails.localCreatedAt(), userDetails.localUpdatedAt());
 	}
 }

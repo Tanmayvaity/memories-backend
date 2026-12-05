@@ -15,7 +15,7 @@ import com.example.memories_backend.common.exception.ApiError;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-/** Writes the 403 body as an ApiError; without it Spring returns 403 with an empty body. */
+/** Writes the 403 body as an ApiError. */
 @Component
 public class RestAccessDeniedHandler implements AccessDeniedHandler {
 
@@ -34,7 +34,7 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
 		response.setStatus(HttpStatus.FORBIDDEN.value());
 		response.setContentType(MediaType.APPLICATION_JSON_VALUE);
 		response.setCharacterEncoding("UTF-8");
-		response.getWriter().write(this.jsonMapper.writeValueAsString(
+		response.getWriter().write(jsonMapper.writeValueAsString(
 				ApiError.of(HttpStatus.FORBIDDEN.value(), "Forbidden", MESSAGE)));
 		response.getWriter().flush();
 	}

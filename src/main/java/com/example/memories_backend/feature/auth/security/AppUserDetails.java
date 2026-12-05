@@ -29,25 +29,25 @@ public record AppUserDetails(UUID id, String email, String username, String disp
 	/** Returns the login identifier, i.e. the email. */
 	@Override
 	public String getUsername() {
-		return this.email;
+		return email;
 	}
 
 	/** Returns the BCrypt digest, which DaoAuthenticationProvider compares on every request. */
 	@Override
 	public String getPassword() {
-		return this.passwordHash;
+		return passwordHash;
 	}
 
 	/** Returns ROLE_&lt;role&gt;. */
 	@Override
 	public Collection<? extends GrantedAuthority> getAuthorities() {
 		// "ROLE_" is prepended here and only here.
-		return List.of(new SimpleGrantedAuthority("ROLE_" + this.role.name()));
+		return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
 	}
 
 	@Override
 	public boolean isEnabled() {
-		return this.enabled;
+		return enabled;
 	}
 
 	@Override
@@ -68,7 +68,7 @@ public record AppUserDetails(UUID id, String email, String username, String disp
 	/** Masks the hash; the generated toString would print it. */
 	@Override
 	public String toString() {
-		return "AppUserDetails[id=" + this.id + ", email=" + this.email + ", username="
-				+ this.username + "]";
+		return "AppUserDetails[id=" + id + ", email=" + email + ", username="
+				+ username + "]";
 	}
 }

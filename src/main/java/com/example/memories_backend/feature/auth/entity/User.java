@@ -33,11 +33,9 @@ public class User {
 	@Column(name = "id", nullable = false, updatable = false)
 	private UUID id;
 
-	/** The login identifier. Stored trimmed and lower-cased. */
 	@Column(name = "email", nullable = false, length = 254)
 	private String email;
 
-	/** Unique public handle, null until the user claims one. Stored lower-cased. */
 	@Column(name = "username", length = 50)
 	private String username;
 
@@ -81,67 +79,67 @@ public class User {
 		this.role = role;
 	}
 
-	/** Sets the server timestamps and seeds the local ones, since registration is online-only. */
+	/** Sets the server timestamps and seeds missing local ones from the server clock. */
 	@PrePersist
 	void onCreate() {
 		Instant now = Instant.now();
-		this.serverCreatedAt = now;
-		this.serverUpdatedAt = now;
-		if (this.localCreatedAt == null) {
-			this.localCreatedAt = now.atOffset(ZoneOffset.UTC);
+		serverCreatedAt = now;
+		serverUpdatedAt = now;
+		if (localCreatedAt == null) {
+			localCreatedAt = now.atOffset(ZoneOffset.UTC);
 		}
-		if (this.localUpdatedAt == null) {
-			this.localUpdatedAt = this.localCreatedAt;
+		if (localUpdatedAt == null) {
+			localUpdatedAt = localCreatedAt;
 		}
 	}
 
 	@PreUpdate
 	void onUpdate() {
-		this.serverUpdatedAt = Instant.now();
+		serverUpdatedAt = Instant.now();
 	}
 
 	public UUID getId() {
-		return this.id;
+		return id;
 	}
 
 	public String getEmail() {
-		return this.email;
+		return email;
 	}
 
 	public String getUsername() {
-		return this.username;
+		return username;
 	}
 
 	public String getDisplayName() {
-		return this.displayName;
+		return displayName;
 	}
 
 	public String getPasswordHash() {
-		return this.passwordHash;
+		return passwordHash;
 	}
 
 	public Role getRole() {
-		return this.role;
+		return role;
 	}
 
 	public boolean isEnabled() {
-		return this.enabled;
+		return enabled;
 	}
 
 	public OffsetDateTime getLocalCreatedAt() {
-		return this.localCreatedAt;
+		return localCreatedAt;
 	}
 
 	public OffsetDateTime getLocalUpdatedAt() {
-		return this.localUpdatedAt;
+		return localUpdatedAt;
 	}
 
 	public Instant getServerCreatedAt() {
-		return this.serverCreatedAt;
+		return serverCreatedAt;
 	}
 
 	public Instant getServerUpdatedAt() {
-		return this.serverUpdatedAt;
+		return serverUpdatedAt;
 	}
 
 	public void setUsername(String username) {

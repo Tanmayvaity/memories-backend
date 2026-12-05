@@ -15,6 +15,6 @@ public class OpenApiConfig {
 		return new OpenAPI().info(new Info()
 				.title("Memories API")
 				.version("v1")
-				.description("Docoumentation for the entire Memories app for mobile clients (Android/iOS)"));
+				.description("Documentation for the entire Memories app for mobile clients (Android/iOS)"));
 	}
 }

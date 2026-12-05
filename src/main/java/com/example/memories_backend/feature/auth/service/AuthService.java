@@ -39,17 +39,16 @@ public class AuthService {
 		String email = request.email().trim().toLowerCase(Locale.ROOT);
 
 		// Friendly path only. The unique constraint below is the real guard.
-		if (this.userRepository.existsByEmail(email)) {
+		if (userRepository.existsByEmail(email)) {
 			throw new DuplicateCredentialException("Email is already registered");
 		}
 
 		User user = new User(email, deriveDisplayName(email),
-				this.passwordEncoder.encode(request.password()), Role.USER);
+				passwordEncoder.encode(request.password()), Role.USER);
 
 		try {
-			// saveAndFlush, not save: save defers the INSERT past this handler, making the
-			// constraint violation uncatchable.
-			return UserResponse.from(this.userRepository.saveAndFlush(user));
+			// saveAndFlush, not save: the INSERT must run inside this try to catch the violation.
+			return UserResponse.from(userRepository.saveAndFlush(user));
 		}
 		catch (DataIntegrityViolationException ex) {
 			throw new DuplicateCredentialException("Email is already registered");

@@ -1,6 +1,5 @@
 package com.example.memories_backend.common.exception;
 
-import java.time.Instant;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -19,10 +18,7 @@ import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.example.memories_backend.feature.auth.exception.DuplicateCredentialException;
 
-/**
- * Maps exceptions to an HTTP status and an ApiError body.
- * Cannot see AuthenticationException or AccessDeniedException: those are thrown in the filter chain.
- */
+/** Maps controller exceptions to an ApiError. Filter-chain 401/403 are not seen here. */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
@@ -37,7 +33,7 @@ public class GlobalExceptionHandler {
 		}
 		return ResponseEntity.badRequest()
 			.body(new ApiError(HttpStatus.BAD_REQUEST.value(), "Bad Request", "Validation failed",
-					fieldErrors, Instant.now()));
+					fieldErrors));
 	}
 
 	/** Returns 400. Covers a password over BCrypt's 72-byte limit. */
@@ -63,8 +59,7 @@ public class GlobalExceptionHandler {
 					"Malformed JSON request body"));
 	}
 
-	// The next three are named explicitly because the Exception catch-all below would
-	// otherwise swallow them and return 500.
+	// 404, 405 and 415 must stay explicit, or the Exception catch-all turns them into 500.
 
 	/** Returns 404. */
 	@ExceptionHandler(NoResourceFoundException.class)

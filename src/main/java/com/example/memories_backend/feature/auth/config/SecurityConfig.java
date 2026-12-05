@@ -24,7 +24,6 @@ import jakarta.servlet.DispatcherType;
 	description = "Authentication is handled using HTTP Basic Authentication, with users providing their email address and password to authenticate.")
 public class SecurityConfig {
 
-	/** Names the scheme in the OpenAPI document. @SecurityRequirement needs a constant. */
 	public static final String BASIC_AUTH = "basicAuth";
 
 	@Bean
@@ -41,8 +40,7 @@ public class SecurityConfig {
 				.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
 			.authorizeHttpRequests(auth -> auth
-				// Must stay first: ERROR dispatches are authorized too, which turns a 500
-				// into a 401.
+				// Must stay first, or ERROR dispatches are authorized and a 500 becomes a 401.
 				.dispatcherTypeMatchers(DispatcherType.ERROR, DispatcherType.ASYNC).permitAll()
 				.requestMatchers("/error").permitAll()
 				.requestMatchers(HttpMethod.POST, "/api/register").permitAll()
@@ -55,8 +53,7 @@ public class SecurityConfig {
 
 				.anyRequest().authenticated())
 
-			// Both are needed: httpBasic handles a bad password, exceptionHandling handles
-			// a missing Authorization header.
+			// Both needed: httpBasic covers a bad password, exceptionHandling a missing header.
 			.httpBasic(basic -> basic.authenticationEntryPoint(entryPoint))
 			.exceptionHandling(ex -> ex
 				.authenticationEntryPoint(entryPoint)
@@ -65,7 +62,6 @@ public class SecurityConfig {
 			.build();
 	}
 
-	/** Strength 10: under stateless Basic auth this cost is paid on every request. */
 	@Bean
 	PasswordEncoder passwordEncoder() {
 		return new BCryptPasswordEncoder();

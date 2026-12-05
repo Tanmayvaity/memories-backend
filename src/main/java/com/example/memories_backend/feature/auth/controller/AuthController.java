@@ -41,7 +41,7 @@ public class AuthController {
 	/** Creates an account from email and password. 201; 409 email taken; 400 invalid. */
 	@Operation(
 	summary = "Create a user account",
-	description = "Registers a new account using an email address and password. Returns the created user profile and triggers account verification."
+	description = "Registers a new account using an email address and password. Returns the created user profile."
 	)
 	@ApiResponses({
 			@ApiResponse(responseCode = "201", description = "Created",
@@ -53,7 +53,7 @@ public class AuthController {
 	})
 	@PostMapping("/register")
 	public ResponseEntity<UserResponse> register(@Valid @RequestBody RegisterRequest request) {
-		return ResponseEntity.status(HttpStatus.CREATED).body(this.authService.register(request));
+		return ResponseEntity.status(HttpStatus.CREATED).body(authService.register(request));
 	}
 
 	/** Returns the authenticated user. 200; 401 unauthenticated. */
@@ -69,11 +69,11 @@ public class AuthController {
 	})
 	@PostMapping("/login")
 	public ResponseEntity<UserResponse> login(
-			@Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails principal) {
-		return ResponseEntity.ok(UserResponse.from(principal));
+			@Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails userDetails) {
+		return ResponseEntity.ok(UserResponse.from(userDetails));
 	}
 
-	/** No-op: the client deleting its stored credentials is the real logout. 204. */
+	/** Clears nothing server-side; the client must discard its credentials. 204. */
 	@Operation(summary = "Logout",
 			description = "Public no-op kept for client symmetry: Basic Auth holds no server "
 					+ "state, so a client that already discarded its credentials still gets 204.")

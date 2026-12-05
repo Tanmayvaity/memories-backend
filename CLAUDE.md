@@ -68,7 +68,8 @@ There is no session and no token, so every request carries the credentials.
 Interactive docs are at `/swagger-ui.html`, the raw OpenAPI document at `/v3/api-docs`. Both are
 public and both are switched off with the `springdoc.*.enabled` properties.
 
-Every error response is an `ApiError`. `username` is reserved and always null; nothing sets it.
+Every error response is an `ApiError`. `UserResponse.username` is reserved and always null; nothing
+sets it.
 
 ## Rules
 
@@ -77,6 +78,22 @@ Every error response is an `ApiError`. `username` is reserved and always null; n
 - Never put `role` or a server timestamp in a response.
 - `local*` timestamps are client-supplied and untrusted. Sort, paginate and authorize on
   `server*` only.
+- Don't write `this.field` when nothing shadows it. Use `this.` only where a parameter or local
+  has the same name, as in a constructor:
+
+  ```java
+  public class Example {
+      private int number;
+
+      Example(int number) {
+          this.number = number; // needed: the parameter shadows the field
+      }
+
+      int doubled() {
+          return number * 2; // not this.number
+      }
+  }
+  ```
 
 ## Git commit rules
 
