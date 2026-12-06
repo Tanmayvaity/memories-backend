@@ -1,0 +1,33 @@
+services:
+  db:
+    image: postgres:16
+    container_name: memories-postgresql   # optional
+    environment:
+      POSTGRES_DB: memoriesdb
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U $${POSTGRES_USER} -d memoriesdb"]
+      interval: 5s
+      retries: 10
+
+  app:
+    build: .
+    image: memories-app
+    container_name: memories-app-container
+    ports:
+      - "8080:8080"
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/memoriesdb
+      DB_USERNAME: ${DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

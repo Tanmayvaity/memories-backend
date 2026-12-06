@@ -11,8 +11,8 @@ Run it:
 ./mvnw spring-boot:run
 ```
 
-Storage is in-memory H2, so there is no database to install and a restart wipes it. There are no
-profiles: moving to PostgreSQL is a datasource change in `application.properties`.
+Storage is PostgreSQL, configured only through the `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`
+environment variables. H2 is test-only, in `src/test/resources`. There are no profiles.
 
 ## Code documentation
 

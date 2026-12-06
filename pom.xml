@@ -68,11 +68,9 @@
 		</dependency>
 
 		<dependency>
-			<!-- runtime, NOT test: the dev profile runs the real app on H2, and
-			     runtime scope is on the test classpath too. -->
 			<groupId>com.h2database</groupId>
 			<artifactId>h2</artifactId>
-			<scope>runtime</scope>
+			<scope>test</scope>
 		</dependency>
 
 		<dependency>
