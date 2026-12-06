@@ -5,14 +5,18 @@ Spring Boot 4.1 / Java 21 REST API for an Memories Android client.
 Packages are feature-based: `com.example.memories_backend.feature.<feature>.<layer>`.
 Cross-cutting code lives in `common/`.
 
-Run it:
+Run it (needs a `.env` next to `compose.yml` with `DB_USER` and `DB_PASSWORD`):
 
 ```bash
-./mvnw spring-boot:run
+./mvnw package -DskipTests
+docker compose up --build
 ```
 
+Test it with `./mvnw test`; tests run on H2 and need no Docker.
+
 Storage is PostgreSQL, configured only through the `DB_URL`, `DB_USERNAME` and `DB_PASSWORD`
-environment variables. H2 is test-only, in `src/test/resources`. There are no profiles.
+environment variables, which `compose.yml` fills from `.env`. H2 is test-only, in
+`src/test/resources`. There are no profiles.
 
 ## Code documentation
 
@@ -101,3 +105,5 @@ sets it.
   yes. This covers `--amend` too.
 - **Conventional Commits, subject line only.** No body, no `Co-Authored-By` trailer.
 - Keep the subject to the change that matters. Do not catalogue everything in the diff.
+- **Before every staging, check that this file still matches the codebase**, and update it in the
+  same commit if it does not.
