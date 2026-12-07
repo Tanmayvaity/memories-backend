@@ -65,8 +65,8 @@ There is no session and no token, so every request carries the credentials.
 
 | Endpoint | Auth | Returns |
 |---|---|---|
-| `POST /api/register` | public | 201; 409 email taken; 400 invalid |
-| `POST /api/login` | basic | 200; 401 unauthenticated |
+| `POST /api/register` | public | 201; 409 email taken; 400 invalid; 503 database down |
+| `POST /api/login` | basic | 200; 401 unauthenticated; 503 database down |
 | `POST /api/logout` | public | 204 |
 
 Interactive docs are at `/swagger-ui.html`, the raw OpenAPI document at `/v3/api-docs`. Both are

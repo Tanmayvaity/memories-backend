@@ -5,9 +5,11 @@ import java.util.Map;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
@@ -82,6 +84,13 @@ public class GlobalExceptionHandler {
 		return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
 			.body(ApiError.of(HttpStatus.UNSUPPORTED_MEDIA_TYPE.value(), "Unsupported Media Type",
 					"Content-Type must be application/json"));
+	}
+
+	/** Returns 503, logging the cause and never returning it. */
+	@ExceptionHandler({CannotCreateTransactionException.class, DataAccessResourceFailureException.class})
+	ResponseEntity<ApiError> onDatabaseUnavailable(Exception ex) {
+		logger.error("Database unavailable", ex);
+		return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).body(DatabaseUnavailable.ERROR);
 	}
 
 	/** Returns 500, logging the cause and never returning it. */
