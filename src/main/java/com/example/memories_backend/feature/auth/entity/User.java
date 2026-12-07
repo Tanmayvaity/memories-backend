@@ -1,8 +1,6 @@
 package com.example.memories_backend.feature.auth.entity;
 
 import java.time.Instant;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
 import java.util.UUID;
 
 import org.hibernate.annotations.UuidGenerator;
@@ -52,14 +50,6 @@ public class User {
 	@Column(name = "enabled", nullable = false)
 	private boolean enabled = true;
 
-	/** Device clock: when the action happened on the phone. Client-supplied, so UNTRUSTED. */
-	@Column(name = "local_created_at", nullable = false)
-	private OffsetDateTime localCreatedAt;
-
-	/** Device clock, client-supplied, UNTRUSTED. Never sort, paginate or authorize on it. */
-	@Column(name = "local_updated_at", nullable = false)
-	private OffsetDateTime localUpdatedAt;
-
 	/** Server clock, authoritative. Sync cursors and conflict resolution use these. */
 	@Column(name = "server_created_at", nullable = false, updatable = false)
 	private Instant serverCreatedAt;
@@ -79,18 +69,11 @@ public class User {
 		this.role = role;
 	}
 
-	/** Sets the server timestamps and seeds missing local ones from the server clock. */
 	@PrePersist
 	void onCreate() {
 		Instant now = Instant.now();
 		serverCreatedAt = now;
 		serverUpdatedAt = now;
-		if (localCreatedAt == null) {
-			localCreatedAt = now.atOffset(ZoneOffset.UTC);
-		}
-		if (localUpdatedAt == null) {
-			localUpdatedAt = localCreatedAt;
-		}
 	}
 
 	@PreUpdate
@@ -126,14 +109,6 @@ public class User {
 		return enabled;
 	}
 
-	public OffsetDateTime getLocalCreatedAt() {
-		return localCreatedAt;
-	}
-
-	public OffsetDateTime getLocalUpdatedAt() {
-		return localUpdatedAt;
-	}
-
 	public Instant getServerCreatedAt() {
 		return serverCreatedAt;
 	}
@@ -160,10 +135,6 @@ public class User {
 
 	public void setEnabled(boolean enabled) {
 		this.enabled = enabled;
-	}
-
-	public void setLocalUpdatedAt(OffsetDateTime localUpdatedAt) {
-		this.localUpdatedAt = localUpdatedAt;
 	}
 
 	// No toString(): it would print the password hash.

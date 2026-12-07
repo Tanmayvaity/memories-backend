@@ -1,6 +1,5 @@
 package com.example.memories_backend.feature.auth.security;
 
-import java.time.OffsetDateTime;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
@@ -17,13 +16,11 @@ import com.example.memories_backend.feature.auth.entity.User;
  * {@code getUsername()} is the login email; {@code username()} is the public handle, maybe null.
  */
 public record AppUserDetails(UUID id, String email, String username, String displayName,
-		String passwordHash, Role role, boolean enabled, OffsetDateTime localCreatedAt,
-		OffsetDateTime localUpdatedAt) implements UserDetails {
+		String passwordHash, Role role, boolean enabled) implements UserDetails {
 
 	public AppUserDetails(User user) {
 		this(user.getId(), user.getEmail(), user.getUsername(), user.getDisplayName(),
-				user.getPasswordHash(), user.getRole(), user.isEnabled(),
-				user.getLocalCreatedAt(), user.getLocalUpdatedAt());
+				user.getPasswordHash(), user.getRole(), user.isEnabled());
 	}
 
 	/** Returns the login identifier, i.e. the email. */
