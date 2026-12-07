@@ -9,6 +9,7 @@ import org.springframework.dao.DataAccessResourceFailureException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.transaction.CannotCreateTransactionException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
@@ -16,9 +17,12 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.example.memories_backend.feature.auth.exception.DuplicateCredentialException;
+import com.example.memories_backend.feature.tag.exception.TagConflictException;
+import com.example.memories_backend.feature.tag.exception.TagNotFoundException;
 
 /** Maps controller exceptions to an ApiError. Filter-chain 401/403 are not seen here. */
 @RestControllerAdvice
@@ -51,6 +55,35 @@ public class GlobalExceptionHandler {
 	ResponseEntity<ApiError> onDuplicate(DuplicateCredentialException ex) {
 		return ResponseEntity.status(HttpStatus.CONFLICT)
 			.body(ApiError.of(HttpStatus.CONFLICT.value(), "Conflict", ex.getMessage()));
+	}
+
+	/** Returns 400 for a path or query value of the wrong type, such as a malformed UUID. */
+	@ExceptionHandler(MethodArgumentTypeMismatchException.class)
+	ResponseEntity<ApiError> onTypeMismatch(MethodArgumentTypeMismatchException ex) {
+		return ResponseEntity.badRequest()
+			.body(ApiError.of(HttpStatus.BAD_REQUEST.value(), "Bad Request",
+					"Invalid value for " + ex.getName()));
+	}
+
+	/** Returns 409. */
+	@ExceptionHandler(TagConflictException.class)
+	ResponseEntity<ApiError> onTagConflict(TagConflictException ex) {
+		return ResponseEntity.status(HttpStatus.CONFLICT)
+			.body(ApiError.of(HttpStatus.CONFLICT.value(), "Conflict", ex.getMessage()));
+	}
+
+	/** Returns 409 when a concurrent write beat this one. */
+	@ExceptionHandler(ObjectOptimisticLockingFailureException.class)
+	ResponseEntity<ApiError> onConcurrentWrite(ObjectOptimisticLockingFailureException ex) {
+		return ResponseEntity.status(HttpStatus.CONFLICT)
+			.body(ApiError.of(HttpStatus.CONFLICT.value(), "Conflict", "Changed by another request"));
+	}
+
+	/** Returns 404. */
+	@ExceptionHandler(TagNotFoundException.class)
+	ResponseEntity<ApiError> onTagNotFound(TagNotFoundException ex) {
+		return ResponseEntity.status(HttpStatus.NOT_FOUND)
+			.body(ApiError.of(HttpStatus.NOT_FOUND.value(), "Not Found", ex.getMessage()));
 	}
 
 	/** Returns 400 for a malformed or missing JSON body. */

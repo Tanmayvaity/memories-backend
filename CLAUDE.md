@@ -27,8 +27,7 @@ Keep docs short. Verbose docs make the codebase slower to read, not clearer.
 - **List status codes bare**: `200; 409 taken; 400 invalid`. Never explain what a status code
   means or why it was chosen.
 - **No field docs** on records, entities or classes. Document a field only when the name genuinely
-  is not enough — timestamps are the usual case, because which clock it came from and whether it
-  can be trusted are not visible from the name.
+  is not enough.
 - **No rationale, no alternatives, no history, no tradeoffs** in docs.
 - Do not restate the method name in prose. `/** Registers a user. */` above `register` is noise.
 - When a line is load-bearing in a way the next reader would casually undo, leave a **single-line**
@@ -63,14 +62,13 @@ Too much:
 Auth is stateless HTTP Basic; the login identifier is the **email**, not the username.
 There is no session and no token, so every request carries the credentials.
 
-| Endpoint | Auth | Returns |
-|---|---|---|
-| `POST /api/register` | public | 201; 409 email taken; 400 invalid; 503 database down |
-| `POST /api/login` | basic | 200; 401 unauthenticated; 503 database down |
-| `POST /api/logout` | public | 204 |
+Endpoints and their status codes are listed in README.md.
 
 Interactive docs are at `/swagger-ui.html`, the raw OpenAPI document at `/v3/api-docs`. Both are
 public and both are switched off with the `springdoc.*.enabled` properties.
+
+Ids of synced entities (tags so far) are client-generated UUIDs, so a retried create is safe.
+Updates carry the `version` the client last received; a stale one is 409.
 
 Every error response is an `ApiError`. `UserResponse.username` is reserved and always null; nothing
 sets it.
@@ -79,9 +77,8 @@ sets it.
 
 - Never return `User` or `AppUserDetails` from a controller — both expose the password hash. Use
   `UserResponse`.
-- Never put `role` or a server timestamp in a response.
-- `local*` timestamps are client-supplied and untrusted. Sort, paginate and authorize on
-  `server*` only.
+- Never put `role` in a response.
+- When an endpoint is added or changed, update the table in README.md in the same commit.
 - Don't write `this.field` when nothing shadows it. Use `this.` only where a parameter or local
   has the same name, as in a constructor:
 
