@@ -37,6 +37,7 @@ The API currently uses HTTP Basic auth, with the account's email and password.
 | `POST /api/register` | public | 201 created; 409 email taken; 400 invalid |
 | `POST /api/login` | basic | 200 the user; 401 unauthenticated |
 | `POST /api/logout` | public | 204 |
+| `GET /api/me` | basic | 200 the user; 401 unauthenticated |
 | `GET /api/tags` | basic | 200 the caller's tags |
 | `POST /api/tags` | basic | 201 created; 200 already created; 409 name or id taken; 400 invalid |
 | `PUT /api/tags/{id}` | basic | 200 updated; 404 not found; 409 stale version or name taken; 400 invalid |

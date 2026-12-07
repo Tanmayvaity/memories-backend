@@ -1,13 +1,13 @@
-package com.example.memories_backend.feature.auth.dto;
+package com.example.memories_backend.feature.user.dto;
 
 import java.util.UUID;
 
-import com.example.memories_backend.feature.auth.entity.User;
+import com.example.memories_backend.feature.user.entity.User;
 import com.example.memories_backend.feature.auth.security.AppUserDetails;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
-/** The caller-safe view of a user, returned by register and login. */
+/** The caller-safe view of a user, returned by register, login and GET /api/me. */
 public record UserResponse(UUID id, String email,
 		@Schema(description = "Reserved; always null") String username,
 		String displayName) {

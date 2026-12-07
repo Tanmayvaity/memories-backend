@@ -8,11 +8,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import com.example.memories_backend.feature.auth.dto.RegisterRequest;
-import com.example.memories_backend.feature.auth.dto.UserResponse;
-import com.example.memories_backend.feature.auth.entity.Role;
-import com.example.memories_backend.feature.auth.entity.User;
+import com.example.memories_backend.feature.user.dto.UserResponse;
+import com.example.memories_backend.feature.user.entity.Role;
+import com.example.memories_backend.feature.user.entity.User;
 import com.example.memories_backend.feature.auth.exception.DuplicateCredentialException;
-import com.example.memories_backend.feature.auth.repository.UserRepository;
+import com.example.memories_backend.feature.user.repository.UserRepository;
 
 /** Account creation. */
 @Service

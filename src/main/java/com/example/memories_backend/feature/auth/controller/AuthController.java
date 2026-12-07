@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.example.memories_backend.common.exception.ApiError;
 import com.example.memories_backend.feature.auth.config.SecurityConfig;
 import com.example.memories_backend.feature.auth.dto.RegisterRequest;
-import com.example.memories_backend.feature.auth.dto.UserResponse;
+import com.example.memories_backend.feature.user.dto.UserResponse;
 import com.example.memories_backend.feature.auth.security.AppUserDetails;
 import com.example.memories_backend.feature.auth.service.AuthService;
 

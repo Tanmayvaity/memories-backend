@@ -1,4 +1,4 @@
-package com.example.memories_backend.feature.auth.entity;
+package com.example.memories_backend.feature.user.entity;
 
 import java.time.Instant;
 import java.util.UUID;

@@ -8,8 +8,8 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
-import com.example.memories_backend.feature.auth.entity.Role;
-import com.example.memories_backend.feature.auth.entity.User;
+import com.example.memories_backend.feature.user.entity.Role;
+import com.example.memories_backend.feature.user.entity.User;
 
 /**
  * Immutable snapshot of a User, used as the authenticated principal.

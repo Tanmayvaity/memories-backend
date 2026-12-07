@@ -1,11 +1,11 @@
-package com.example.memories_backend.feature.auth.repository;
+package com.example.memories_backend.feature.user.repository;
 
 import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import com.example.memories_backend.feature.auth.entity.User;
+import com.example.memories_backend.feature.user.entity.User;
 
 public interface UserRepository extends JpaRepository<User, UUID> {
 

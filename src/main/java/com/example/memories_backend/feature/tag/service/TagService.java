@@ -12,7 +12,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import com.example.memories_backend.feature.auth.repository.UserRepository;
+import com.example.memories_backend.feature.user.repository.UserRepository;
 import com.example.memories_backend.feature.tag.dto.CreateTagRequest;
 import com.example.memories_backend.feature.tag.dto.TagResponse;
 import com.example.memories_backend.feature.tag.dto.UpdateTagRequest;
