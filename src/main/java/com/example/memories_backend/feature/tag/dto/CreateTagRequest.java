@@ -1,6 +1,6 @@
 package com.example.memories_backend.feature.tag.dto;
 
-import java.time.OffsetDateTime;
+import java.time.Instant;
 import java.util.UUID;
 
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -20,6 +20,6 @@ public record CreateTagRequest(
 		@Pattern(regexp = "^#[0-9A-Fa-f]{6}$", message = "color must be #RRGGBB")
 		@Schema(example = "#FF5733")
 		String color,
-		OffsetDateTime localCreatedAt,
-		OffsetDateTime localUpdatedAt) {
+		Instant localCreatedAt,
+		Instant localUpdatedAt) {
 }

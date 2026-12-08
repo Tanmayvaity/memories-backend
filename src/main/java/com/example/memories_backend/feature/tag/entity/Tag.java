@@ -1,7 +1,6 @@
 package com.example.memories_backend.feature.tag.entity;
 
 import java.time.Instant;
-import java.time.OffsetDateTime;
 import java.util.Locale;
 import java.util.UUID;
 
@@ -45,11 +44,11 @@ public class Tag {
 
 	/** Device clock, client-supplied, UNTRUSTED. */
 	@Column(name = "local_created_at", nullable = false)
-	private OffsetDateTime localCreatedAt;
+	private Instant localCreatedAt;
 
 	/** Device clock, client-supplied, UNTRUSTED. */
 	@Column(name = "local_updated_at", nullable = false)
-	private OffsetDateTime localUpdatedAt;
+	private Instant localUpdatedAt;
 
 	/** Server clock, authoritative. */
 	@Column(name = "server_created_at", nullable = false, updatable = false)
@@ -68,8 +67,8 @@ public class Tag {
 	protected Tag() {
 	}
 
-	public Tag(UUID id, User user, String name, String color, OffsetDateTime localCreatedAt,
-			OffsetDateTime localUpdatedAt) {
+	public Tag(UUID id, User user, String name, String color, Instant localCreatedAt,
+			Instant localUpdatedAt) {
 		this.id = id;
 		this.user = user;
 		rename(name);
@@ -91,7 +90,7 @@ public class Tag {
 	}
 
 	/** Replaces the editable fields. */
-	public void update(String name, String color, OffsetDateTime localUpdatedAt) {
+	public void update(String name, String color, Instant localUpdatedAt) {
 		rename(name);
 		this.color = color;
 		this.localUpdatedAt = localUpdatedAt;
@@ -123,11 +122,11 @@ public class Tag {
 		return color;
 	}
 
-	public OffsetDateTime getLocalCreatedAt() {
+	public Instant getLocalCreatedAt() {
 		return localCreatedAt;
 	}
 
-	public OffsetDateTime getLocalUpdatedAt() {
+	public Instant getLocalUpdatedAt() {
 		return localUpdatedAt;
 	}
 

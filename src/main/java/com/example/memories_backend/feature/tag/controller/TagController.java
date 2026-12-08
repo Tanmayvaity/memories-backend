@@ -43,8 +43,8 @@ public class TagController {
 	/** Lists the caller's tags. 200. */
 	@Operation(summary = "List tags")
 	@GetMapping
-	public List<TagResponse> list(@Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails user) {
-		return tagService.list(user.id());
+	public List<TagResponse> getTags(@Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails user) {
+		return tagService.getTags(user.id());
 	}
 
 	/** Creates a tag with a client id; repeating it is safe. 201; 200 already created; 409 name or id taken; 400 invalid. */

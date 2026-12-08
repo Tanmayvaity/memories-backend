@@ -1,6 +1,6 @@
 package com.example.memories_backend.feature.tag.dto;
 
-import java.time.OffsetDateTime;
+import java.time.Instant;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -17,7 +17,7 @@ public record UpdateTagRequest(
 		@Pattern(regexp = "^#[0-9A-Fa-f]{6}$", message = "color must be #RRGGBB")
 		@Schema(example = "#FF5733")
 		String color,
-		OffsetDateTime localUpdatedAt,
+		Instant localUpdatedAt,
 		@NotNull(message = "version is required")
 		Long version) {
 }

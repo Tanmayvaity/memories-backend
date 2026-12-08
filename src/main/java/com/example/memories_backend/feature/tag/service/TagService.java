@@ -1,7 +1,6 @@
 package com.example.memories_backend.feature.tag.service;
 
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
+import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
 import java.util.Objects;
@@ -36,7 +35,7 @@ public class TagService {
 
 	/** Returns the caller's tags, oldest first. */
 	@Transactional(readOnly = true)
-	public List<TagResponse> list(UUID userId) {
+	public List<TagResponse> getTags(UUID userId) {
 		return tagRepository.findByUserIdOrderByServerCreatedAt(userId).stream()
 			.map(TagResponse::from)
 			.toList();
@@ -58,8 +57,8 @@ public class TagService {
 			throw new TagConflictException(NAME_TAKEN);
 		}
 
-		OffsetDateTime now = OffsetDateTime.now(ZoneOffset.UTC);
-		OffsetDateTime localCreatedAt = Objects.requireNonNullElse(request.localCreatedAt(), now);
+		Instant now = Instant.now();
+		Instant localCreatedAt = Objects.requireNonNullElse(request.localCreatedAt(), now);
 		Tag tag = new Tag(request.id(), userRepository.getReferenceById(userId), name,
 				request.color(), localCreatedAt,
 				Objects.requireNonNullElse(request.localUpdatedAt(), localCreatedAt));
@@ -84,9 +83,8 @@ public class TagService {
 		if (tagRepository.existsByUserIdAndNameKeyAndIdNot(userId, name.toLowerCase(Locale.ROOT), id)) {
 			throw new TagConflictException(NAME_TAKEN);
 		}
-
-		tag.update(name, request.color(), Objects.requireNonNullElse(request.localUpdatedAt(),
-				OffsetDateTime.now(ZoneOffset.UTC)));
+		Instant currentUpdateTime = Instant.now();
+		tag.update(name, request.color(), Objects.requireNonNullElse(request.localUpdatedAt(),currentUpdateTime));
 		try {
 			return TagResponse.from(tagRepository.saveAndFlush(tag));
 		}
