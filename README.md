@@ -18,8 +18,6 @@ Then build and start the app and the database:
 docker compose up --build
 ```
 
-The API is served on `http://localhost:8080`.
-
 ## Test
 
 ```bash
@@ -43,6 +41,12 @@ The API currently uses HTTP Basic auth, with the account's email and password.
 | `PUT /api/tags/{id}` | basic | 200 updated; 404 not found; 409 stale version or name taken; 400 invalid |
 | `DELETE /api/tags/{id}` | basic | 204 |
 | `POST /api/tags/batch-delete` | basic | 204; 400 invalid |
+| `GET /api/memories?filter=ALL\|FAVOURITE&sortBy=DATE_ADDED\|MEMORY_DATE\|TITLE&order=ASC\|DESC` | basic | 200 the caller's non-hidden memories (defaults ALL, DATE_ADDED, DESC); 400 unknown value |
+| `GET /api/memories/hidden` (same query parameters) | basic | 200 the caller's hidden memories; 400 unknown value |
+| `GET /api/memories/{id}` | basic | 200 the memory; 404 not found |
+| `POST /api/memories` | basic | 201 created; 200 already created; 409 id taken; 400 invalid or bad tag id |
+| `PUT /api/memories/{id}` | basic | 200 updated; 404 not found; 409 stale version; 400 invalid or bad tag id |
+| `DELETE /api/memories/{id}` | basic | 204 |
 
 Every error response has the same shape:
 

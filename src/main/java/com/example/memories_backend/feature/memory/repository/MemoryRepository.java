@@ -1,0 +1,27 @@
+package com.example.memories_backend.feature.memory.repository;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
+
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.repository.EntityGraph;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+import com.example.memories_backend.feature.memory.entity.Memory;
+
+public interface MemoryRepository extends JpaRepository<Memory, UUID> {
+
+	// The entity graph loads tags in the same query; without it the list runs one query per memory.
+	@EntityGraph(attributePaths = "tags")
+	List<Memory> findByUserIdAndHidden(UUID userId, boolean hidden, Sort sort);
+
+	@EntityGraph(attributePaths = "tags")
+	List<Memory> findByUserIdAndHiddenAndFavouriteTrue(UUID userId, boolean hidden, Sort sort);
+
+	@EntityGraph(attributePaths = "tags")
+	Optional<Memory> findWithTagsById(UUID id);
+
+	@EntityGraph(attributePaths = "tags")
+	Optional<Memory> findByIdAndUserId(UUID id, UUID userId);
+}

@@ -72,7 +72,7 @@ Endpoints and their status codes are listed in README.md.
 Interactive docs are at `/swagger-ui.html`, the raw OpenAPI document at `/v3/api-docs`. Both are
 public and both are switched off with the `springdoc.*.enabled` properties.
 
-Ids of synced entities (tags so far) are client-generated UUIDs, so a retried create is safe.
+Ids of synced entities (tags and memories) are client-generated UUIDs, so a retried create is safe.
 Updates carry the `version` the client last received; a stale one is 409.
 
 Every error response is an `ApiError`. `UserResponse.username` is reserved and always null; nothing

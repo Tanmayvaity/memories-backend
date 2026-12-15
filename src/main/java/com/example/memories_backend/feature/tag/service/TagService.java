@@ -3,9 +3,11 @@ package com.example.memories_backend.feature.tag.service;
 import java.time.Instant;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -18,6 +20,7 @@ import com.example.memories_backend.feature.tag.dto.UpdateTagRequest;
 import com.example.memories_backend.feature.tag.entity.Tag;
 import com.example.memories_backend.feature.tag.exception.TagConflictException;
 import com.example.memories_backend.feature.tag.exception.TagNotFoundException;
+import com.example.memories_backend.feature.tag.repository.TagMemoryCount;
 import com.example.memories_backend.feature.tag.repository.TagRepository;
 
 @Service
@@ -36,8 +39,10 @@ public class TagService {
 	/** Returns the caller's tags, oldest first. */
 	@Transactional(readOnly = true)
 	public List<TagResponse> getTags(UUID userId) {
+		Map<UUID, Long> counts = tagRepository.countMemoriesPerTag(userId).stream()
+			.collect(Collectors.toMap(TagMemoryCount::tagId, TagMemoryCount::count));
 		return tagRepository.findByUserIdOrderByServerCreatedAt(userId).stream()
-			.map(TagResponse::from)
+			.map(tag -> TagResponse.from(tag, counts.getOrDefault(tag.getId(), 0L)))
 			.toList();
 	}
 
@@ -49,7 +54,7 @@ public class TagService {
 			if (!existing.get().getUser().getId().equals(userId)) {
 				throw new TagConflictException("Tag id is already in use");
 			}
-			return new Created(TagResponse.from(existing.get()), false);
+			return new Created(toResponse(existing.get()), false);
 		}
 
 		String name = request.name().trim();
@@ -64,7 +69,7 @@ public class TagService {
 				Objects.requireNonNullElse(request.localUpdatedAt(), localCreatedAt));
 		try {
 			// saveAndFlush, not save: the INSERT must run inside this try to catch the violation.
-			return new Created(TagResponse.from(tagRepository.saveAndFlush(tag)), true);
+			return new Created(TagResponse.from(tagRepository.saveAndFlush(tag), 0), true);
 		}
 		catch (DataIntegrityViolationException ex) {
 			throw new TagConflictException(NAME_TAKEN);
@@ -86,7 +91,7 @@ public class TagService {
 		Instant currentUpdateTime = Instant.now();
 		tag.update(name, request.color(), Objects.requireNonNullElse(request.localUpdatedAt(),currentUpdateTime));
 		try {
-			return TagResponse.from(tagRepository.saveAndFlush(tag));
+			return toResponse(tagRepository.saveAndFlush(tag));
 		}
 		catch (DataIntegrityViolationException ex) {
 			throw new TagConflictException(NAME_TAKEN);
@@ -96,13 +101,18 @@ public class TagService {
 	/** Deletes the caller's tag if it exists. */
 	@Transactional
 	public void delete(UUID userId, UUID id) {
-		tagRepository.deleteOwned(userId, List.of(id));
+		deleteAll(userId, List.of(id));
 	}
 
 	/** Deletes whichever of the ids are the caller's tags; the rest are skipped. */
 	@Transactional
 	public void deleteAll(UUID userId, List<UUID> ids) {
+		tagRepository.unlinkOwnedFromMemories(userId, ids);
 		tagRepository.deleteOwned(userId, ids);
+	}
+
+	private TagResponse toResponse(Tag tag) {
+		return TagResponse.from(tag, tagRepository.countMemories(tag.getId()));
 	}
 
 	/** The tag, and whether this call created it. */

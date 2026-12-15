@@ -21,6 +21,9 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import com.example.memories_backend.feature.auth.exception.DuplicateCredentialException;
+import com.example.memories_backend.feature.memory.exception.InvalidTagIdException;
+import com.example.memories_backend.feature.memory.exception.MemoryConflictException;
+import com.example.memories_backend.feature.memory.exception.MemoryNotFoundException;
 import com.example.memories_backend.feature.tag.exception.TagConflictException;
 import com.example.memories_backend.feature.tag.exception.TagNotFoundException;
 
@@ -72,6 +75,20 @@ public class GlobalExceptionHandler {
 			.body(ApiError.of(HttpStatus.CONFLICT.value(), "Conflict", ex.getMessage()));
 	}
 
+	/** Returns 409. */
+	@ExceptionHandler(MemoryConflictException.class)
+	ResponseEntity<ApiError> onMemoryConflict(MemoryConflictException ex) {
+		return ResponseEntity.status(HttpStatus.CONFLICT)
+			.body(ApiError.of(HttpStatus.CONFLICT.value(), "Conflict", ex.getMessage()));
+	}
+
+	/** Returns 400 naming the bad ids. */
+	@ExceptionHandler(InvalidTagIdException.class)
+	ResponseEntity<ApiError> onInvalidTagId(InvalidTagIdException ex) {
+		return ResponseEntity.badRequest()
+			.body(ApiError.of(HttpStatus.BAD_REQUEST.value(), "Bad Request", ex.getMessage()));
+	}
+
 	/** Returns 409 when a concurrent write beat this one. */
 	@ExceptionHandler(ObjectOptimisticLockingFailureException.class)
 	ResponseEntity<ApiError> onConcurrentWrite(ObjectOptimisticLockingFailureException ex) {
@@ -82,6 +99,13 @@ public class GlobalExceptionHandler {
 	/** Returns 404. */
 	@ExceptionHandler(TagNotFoundException.class)
 	ResponseEntity<ApiError> onTagNotFound(TagNotFoundException ex) {
+		return ResponseEntity.status(HttpStatus.NOT_FOUND)
+			.body(ApiError.of(HttpStatus.NOT_FOUND.value(), "Not Found", ex.getMessage()));
+	}
+
+	/** Returns 404. */
+	@ExceptionHandler(MemoryNotFoundException.class)
+	ResponseEntity<ApiError> onMemoryNotFound(MemoryNotFoundException ex) {
 		return ResponseEntity.status(HttpStatus.NOT_FOUND)
 			.body(ApiError.of(HttpStatus.NOT_FOUND.value(), "Not Found", ex.getMessage()));
 	}
