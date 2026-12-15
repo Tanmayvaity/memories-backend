@@ -48,6 +48,7 @@ The API currently uses HTTP Basic auth, with the account's email and password.
 | `POST /api/memories` | basic | 201 created; 200 already created; 409 id taken; 400 invalid or bad tag id |
 | `PUT /api/memories/{id}` | basic | 200 updated; 404 not found; 409 stale version; 400 invalid or bad tag id |
 | `DELETE /api/memories/{id}` | basic | 204 |
+| `POST /api/memories/delete` | basic | 204; 400 invalid |
 
 Every error response has the same shape:
 

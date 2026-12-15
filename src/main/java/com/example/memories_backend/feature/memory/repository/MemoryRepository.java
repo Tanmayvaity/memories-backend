@@ -9,6 +9,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 
 import com.example.memories_backend.feature.memory.entity.Memory;
@@ -34,4 +35,9 @@ public interface MemoryRepository extends JpaRepository<Memory, UUID> {
 
 	@Query("select min(m.memoryForTimestamp) from Memory m where m.user.id = :userId and m.hidden = false")
 	Optional<LocalDate> findEarliestMemoryDate(UUID userId);
+
+	/** Returns how many of the ids were the caller's and got deleted. */
+	@Modifying
+	@Query("delete from Memory m where m.user.id = :userId and m.id in :ids")
+	int deleteOwned(UUID userId, Collection<UUID> ids);
 }

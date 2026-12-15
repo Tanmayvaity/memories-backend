@@ -292,6 +292,38 @@ class MemoryControllerTest {
 	}
 
 	@Test
+	void batchDeleteSkipsUnknownAndOtherUsersIdsAndKeepsTags() throws Exception {
+		UUID tag = createTag(ALICE, "Travel");
+		UUID mine = UUID.randomUUID();
+		UUID theirs = UUID.randomUUID();
+		create(ALICE, mine, "2026-01-15", false, tag);
+		create(BOB, theirs, "2026-01-15", false);
+
+		mockMvc.perform(post("/api/memories/delete").with(httpBasic(ALICE, PASSWORD))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"ids\":" + tagIds(mine, theirs, UUID.randomUUID()) + "}"))
+			.andExpect(status().isNoContent());
+
+		assertThat(memoryRepository.existsById(mine)).isFalse();
+		assertThat(memoryRepository.existsById(theirs)).isTrue();
+		assertThat(tagRepository.existsById(tag)).isTrue();
+	}
+
+	@Test
+	void batchDeleteRejectsEmptyOrMoreThan100Ids() throws Exception {
+		UUID[] ids = new UUID[101];
+		for (int i = 0; i < ids.length; i++) {
+			ids[i] = UUID.randomUUID();
+		}
+		for (String body : new String[] { "{\"ids\":" + tagIds(ids) + "}", "{\"ids\":[]}" }) {
+			mockMvc.perform(post("/api/memories/delete").with(httpBasic(ALICE, PASSWORD))
+					.contentType(MediaType.APPLICATION_JSON).content(body))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.fieldErrors.ids").exists());
+		}
+	}
+
+	@Test
 	void deletingATagUnlinksItFromItsMemories() throws Exception {
 		UUID tag = createTag(ALICE, "Travel");
 		UUID id = UUID.randomUUID();

@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.example.memories_backend.feature.auth.config.SecurityConfig;
 import com.example.memories_backend.feature.auth.security.AppUserDetails;
+import com.example.memories_backend.feature.memory.dto.BatchDeleteMemoriesRequest;
 import com.example.memories_backend.feature.memory.dto.CreateMemoryRequest;
 import com.example.memories_backend.feature.memory.dto.MemoryFilter;
 import com.example.memories_backend.feature.memory.dto.MemoryResponse;
@@ -109,6 +110,16 @@ public class MemoryController {
 	public ResponseEntity<Void> delete(@Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails user,
 			@PathVariable UUID id) {
 		memoryService.delete(user.id(), id);
+		return ResponseEntity.noContent().build();
+	}
+
+	/** Deletes up to 100 memories; unknown ids are skipped. 204; 400 invalid. */
+	@Operation(summary = "Delete several memories")
+	@PostMapping("/delete")
+	public ResponseEntity<Void> batchDelete(
+			@Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails user,
+			@Valid @RequestBody BatchDeleteMemoriesRequest request) {
+		memoryService.deleteAll(user.id(), request.ids());
 		return ResponseEntity.noContent().build();
 	}
 }

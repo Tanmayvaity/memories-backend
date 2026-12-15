@@ -140,6 +140,12 @@ public class MemoryService {
 		memoryRepository.findByIdAndUserId(id, userId).ifPresent(memoryRepository::delete);
 	}
 
+	/** Deletes whichever of the ids are the caller's memories, with their tag links; the rest are skipped. */
+	@Transactional
+	public void deleteAll(UUID userId, List<UUID> ids) {
+		memoryRepository.deleteOwned(userId, ids);
+	}
+
 	/** Returns the caller's tags with these ids. Throws InvalidTagIdException if any is missing. */
 	private Set<Tag> loadOwnedTags(UUID userId, List<UUID> tagIds) {
 		if (tagIds == null || tagIds.isEmpty()) {
