@@ -44,16 +44,21 @@ public class MemoryService {
 		this.userRepository = userRepository;
 	}
 
-	/** Returns the caller's hidden or non-hidden memories, filtered and sorted. */
+	/** Returns the caller's hidden or non-hidden memories, filtered, sorted and, if date is set, of that date only. */
 	@Transactional(readOnly = true)
 	public List<MemoryResponse> getMemories(UUID userId, boolean hidden, MemoryFilter filter,
-			MemorySort sortBy, Sort.Direction order) {
+			MemorySort sortBy, Sort.Direction order, LocalDate date) {
 		Sort.Order primary = new Sort.Order(order, sortBy.property());
 		Sort sort = Sort.by(sortBy == MemorySort.TITLE ? primary.ignoreCase() : primary,
 				new Sort.Order(order, "id")); // id breaks ties, so equal keys keep a stable order
 		List<Memory> memories = switch (filter) {
-			case ALL -> memoryRepository.findByUserIdAndHidden(userId, hidden, sort);
-			case FAVOURITE -> memoryRepository.findByUserIdAndHiddenAndFavouriteTrue(userId, hidden, sort);
+			case ALL -> date == null
+					? memoryRepository.findByUserIdAndHidden(userId, hidden, sort)
+					: memoryRepository.findByUserIdAndHiddenAndMemoryForTimestamp(userId, hidden, date, sort);
+			case FAVOURITE -> date == null
+					? memoryRepository.findByUserIdAndHiddenAndFavouriteTrue(userId, hidden, sort)
+					: memoryRepository.findByUserIdAndHiddenAndFavouriteTrueAndMemoryForTimestamp(userId, hidden,
+							date, sort);
 		};
 		return memories.stream().map(MemoryResponse::from).toList();
 	}

@@ -41,7 +41,7 @@ The API currently uses HTTP Basic auth, with the account's email and password.
 | `PUT /api/tags/{id}` | basic | 200 updated; 404 not found; 409 stale version or name taken; 400 invalid |
 | `DELETE /api/tags/{id}` | basic | 204 |
 | `POST /api/tags/delete` | basic | 204; 400 invalid |
-| `GET /api/memories?filter=ALL\|FAVOURITE&sortBy=DATE_ADDED\|MEMORY_DATE\|TITLE&order=ASC\|DESC` | basic | 200 the caller's non-hidden memories (defaults ALL, DATE_ADDED, DESC); 400 unknown value |
+| `GET /api/memories?filter=ALL\|FAVOURITE&sortBy=DATE_ADDED\|MEMORY_DATE\|TITLE&order=ASC\|DESC&date=2026-12-15` | basic | 200 the caller's non-hidden memories (defaults ALL, DATE_ADDED, DESC; `date` optional, keeps only memories of that date); 400 unknown value or bad date |
 | `GET /api/memories/hidden` (same query parameters) | basic | 200 the caller's hidden memories; 400 unknown value |
 | `GET /api/memories/on-this-day?date=2026-12-15` | basic | 200 the caller's non-hidden memories from 1, 2, 3 weeks, 1, 2, 3, 6 months and every year before `date`, newest first; 400 missing or bad date |
 | `GET /api/memories/{id}` | basic | 200 the memory; 404 not found |

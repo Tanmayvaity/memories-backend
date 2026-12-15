@@ -46,26 +46,28 @@ public class MemoryController {
 		this.memoryService = memoryService;
 	}
 
-	/** Lists the caller's non-hidden memories. 200; 400 unknown filter, sortBy or order. */
+	/** Lists the caller's non-hidden memories, optionally of one date. 200; 400 unknown filter, sortBy or order, or bad date. */
 	@Operation(summary = "List memories")
 	@GetMapping
 	public List<MemoryResponse> getMemories(
 			@Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails user,
 			@RequestParam(defaultValue = "ALL") MemoryFilter filter,
 			@RequestParam(defaultValue = "DATE_ADDED") MemorySort sortBy,
-			@RequestParam(defaultValue = "DESC") Sort.Direction order) {
-		return memoryService.getMemories(user.id(), false, filter, sortBy, order);
+			@RequestParam(defaultValue = "DESC") Sort.Direction order,
+			@RequestParam(required = false) LocalDate date) {
+		return memoryService.getMemories(user.id(), false, filter, sortBy, order, date);
 	}
 
-	/** Lists the caller's hidden memories. 200; 400 unknown filter, sortBy or order. */
+	/** Lists the caller's hidden memories, optionally of one date. 200; 400 unknown filter, sortBy or order, or bad date. */
 	@Operation(summary = "List hidden memories")
 	@GetMapping("/hidden")
 	public List<MemoryResponse> getHiddenMemories(
 			@Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails user,
 			@RequestParam(defaultValue = "ALL") MemoryFilter filter,
 			@RequestParam(defaultValue = "DATE_ADDED") MemorySort sortBy,
-			@RequestParam(defaultValue = "DESC") Sort.Direction order) {
-		return memoryService.getMemories(user.id(), true, filter, sortBy, order);
+			@RequestParam(defaultValue = "DESC") Sort.Direction order,
+			@RequestParam(required = false) LocalDate date) {
+		return memoryService.getMemories(user.id(), true, filter, sortBy, order, date);
 	}
 
 	/** Lists the caller's non-hidden memories from earlier weeks, months and years of this date. 200; 400 missing or bad date. */

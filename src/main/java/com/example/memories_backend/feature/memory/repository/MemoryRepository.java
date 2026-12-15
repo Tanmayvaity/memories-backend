@@ -24,6 +24,13 @@ public interface MemoryRepository extends JpaRepository<Memory, UUID> {
 	List<Memory> findByUserIdAndHiddenAndFavouriteTrue(UUID userId, boolean hidden, Sort sort);
 
 	@EntityGraph(attributePaths = "tags")
+	List<Memory> findByUserIdAndHiddenAndMemoryForTimestamp(UUID userId, boolean hidden, LocalDate date, Sort sort);
+
+	@EntityGraph(attributePaths = "tags")
+	List<Memory> findByUserIdAndHiddenAndFavouriteTrueAndMemoryForTimestamp(UUID userId, boolean hidden,
+			LocalDate date, Sort sort);
+
+	@EntityGraph(attributePaths = "tags")
 	Optional<Memory> findWithTagsById(UUID id);
 
 	@EntityGraph(attributePaths = "tags")

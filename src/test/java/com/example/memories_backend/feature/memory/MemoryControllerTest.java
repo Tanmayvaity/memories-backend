@@ -198,6 +198,29 @@ class MemoryControllerTest {
 	}
 
 	@Test
+	void dateKeepsOnlyMemoriesOfThatDate() throws Exception {
+		UUID first = UUID.randomUUID();
+		UUID second = UUID.randomUUID();
+		create(ALICE, first, "2026-12-15", false);
+		create(ALICE, second, "2026-12-15", false);
+		create(ALICE, UUID.randomUUID(), "2026-12-14", false);
+		create(ALICE, UUID.randomUUID(), "2026-12-15", true);
+		create(BOB, UUID.randomUUID(), "2026-12-15", false);
+
+		mockMvc.perform(get("/api/memories?date=2026-12-15").with(httpBasic(ALICE, PASSWORD)))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.length()").value(2));
+		mockMvc.perform(get("/api/memories?filter=FAVOURITE&date=2026-12-15").with(httpBasic(ALICE, PASSWORD)))
+			.andExpect(jsonPath("$.length()").value(2));
+		mockMvc.perform(get("/api/memories/hidden?date=2026-12-15").with(httpBasic(ALICE, PASSWORD)))
+			.andExpect(jsonPath("$.length()").value(1));
+		mockMvc.perform(get("/api/memories?date=2026-12-13").with(httpBasic(ALICE, PASSWORD)))
+			.andExpect(jsonPath("$.length()").value(0));
+		mockMvc.perform(get("/api/memories?date=15-12-2026").with(httpBasic(ALICE, PASSWORD)))
+			.andExpect(status().isBadRequest());
+	}
+
+	@Test
 	void onThisDayListsEarlierWeeksMonthsAndYearsOfTheGivenDate() throws Exception {
 		UUID weekAgo = UUID.randomUUID();
 		UUID sixMonthsAgo = UUID.randomUUID();
