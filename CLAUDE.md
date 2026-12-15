@@ -18,6 +18,11 @@ Storage is PostgreSQL, configured only through the `DB_URL`, `DB_USERNAME` and `
 environment variables, which `compose.yml` fills from `.env`. H2 is test-only, in
 `src/test/resources`. There are no profiles.
 
+The schema is owned by Flyway migrations in `src/main/resources/db/migration`; Hibernate only
+validates it. Every schema change is a new `V<n>__<what>.sql` in the same commit as the entity
+change. Never edit a migration that has already run. Flyway is off in tests; H2 builds the schema
+from the entities.
+
 ## Code documentation
 
 Keep docs short. Verbose docs make the codebase slower to read, not clearer.
