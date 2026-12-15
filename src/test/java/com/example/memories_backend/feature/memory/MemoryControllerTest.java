@@ -198,6 +198,54 @@ class MemoryControllerTest {
 	}
 
 	@Test
+	void onThisDayListsEarlierWeeksMonthsAndYearsOfTheGivenDate() throws Exception {
+		UUID weekAgo = UUID.randomUUID();
+		UUID sixMonthsAgo = UUID.randomUUID();
+		UUID twoYearsAgo = UUID.randomUUID();
+		create(ALICE, weekAgo, "2026-12-08", false);
+		create(ALICE, sixMonthsAgo, "2026-06-15", false);
+		create(ALICE, twoYearsAgo, "2024-12-15", false);
+		create(ALICE, UUID.randomUUID(), "2026-12-15", false);
+		create(ALICE, UUID.randomUUID(), "2026-12-10", false);
+		create(ALICE, UUID.randomUUID(), "2025-12-15", true);
+		create(BOB, UUID.randomUUID(), "2025-12-15", false);
+
+		mockMvc.perform(get("/api/memories/on-this-day?date=2026-12-15").with(httpBasic(ALICE, PASSWORD)))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.length()").value(3))
+			.andExpect(jsonPath("$[0].id").value(weekAgo.toString()))
+			.andExpect(jsonPath("$[1].id").value(sixMonthsAgo.toString()))
+			.andExpect(jsonPath("$[2].id").value(twoYearsAgo.toString()));
+
+		mockMvc.perform(get("/api/memories/on-this-day?date=2026-12-15").with(httpBasic(BOB, PASSWORD)))
+			.andExpect(jsonPath("$.length()").value(1));
+	}
+
+	@Test
+	void onThisDayFromALeapDayMatchesThe28thInOtherYears() throws Exception {
+		UUID leap = UUID.randomUUID();
+		UUID plain = UUID.randomUUID();
+		create(ALICE, leap, "2024-02-29", false);
+		create(ALICE, plain, "2023-02-28", false);
+
+		mockMvc.perform(get("/api/memories/on-this-day?date=2028-02-29").with(httpBasic(ALICE, PASSWORD)))
+			.andExpect(jsonPath("$.length()").value(2))
+			.andExpect(jsonPath("$[0].id").value(leap.toString()))
+			.andExpect(jsonPath("$[1].id").value(plain.toString()));
+	}
+
+	@Test
+	void onThisDayNeedsAValidDate() throws Exception {
+		mockMvc.perform(get("/api/memories/on-this-day").with(httpBasic(ALICE, PASSWORD)))
+			.andExpect(status().isBadRequest());
+		mockMvc.perform(get("/api/memories/on-this-day?date=15-12-2026").with(httpBasic(ALICE, PASSWORD)))
+			.andExpect(status().isBadRequest());
+		mockMvc.perform(get("/api/memories/on-this-day?date=2026-12-15").with(httpBasic(ALICE, PASSWORD)))
+			.andExpect(status().isOk())
+			.andExpect(jsonPath("$.length()").value(0));
+	}
+
+	@Test
 	void updateReplacesTagsAndStaleVersionIs409() throws Exception {
 		UUID travel = createTag(ALICE, "Travel");
 		UUID beach = createTag(ALICE, "Beach");

@@ -1,6 +1,8 @@
 package com.example.memories_backend.feature.memory.service;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -54,6 +56,25 @@ public class MemoryService {
 			case FAVOURITE -> memoryRepository.findByUserIdAndHiddenAndFavouriteTrue(userId, hidden, sort);
 		};
 		return memories.stream().map(MemoryResponse::from).toList();
+	}
+
+	/** Returns the caller's non-hidden memories from 1, 2, 3 weeks, 1, 2, 3, 6 months and every year
+	 * before this date, newest first. */
+	@Transactional(readOnly = true)
+	public List<MemoryResponse> getOnThisDayMemories(UUID userId, LocalDate date) {
+		Optional<LocalDate> earliest = memoryRepository.findEarliestMemoryDate(userId);
+		if (earliest.isEmpty()) {
+			return List.of();
+		}
+		List<LocalDate> dates = new ArrayList<>(List.of(date.minusWeeks(1), date.minusWeeks(2),
+				date.minusWeeks(3), date.minusMonths(1), date.minusMonths(2), date.minusMonths(3),
+				date.minusMonths(6)));
+		for (int years = 1; date.getYear() - years >= earliest.get().getYear(); years++) {
+			dates.add(date.minusYears(years)); // from date each time, so 29 Feb is not lost after one leap year
+		}
+		Sort sort = Sort.by(Sort.Direction.DESC, "memoryForTimestamp", "id");
+		return memoryRepository.findByUserIdAndHiddenFalseAndMemoryForTimestampIn(userId, dates, sort)
+			.stream().map(MemoryResponse::from).toList();
 	}
 
 	/** Throws MemoryNotFoundException if it is missing or not the caller's. */

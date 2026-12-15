@@ -17,6 +17,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -66,6 +67,14 @@ public class GlobalExceptionHandler {
 		return ResponseEntity.badRequest()
 			.body(ApiError.of(HttpStatus.BAD_REQUEST.value(), "Bad Request",
 					"Invalid value for " + ex.getName()));
+	}
+
+	/** Returns 400 for a missing required query parameter. */
+	@ExceptionHandler(MissingServletRequestParameterException.class)
+	ResponseEntity<ApiError> onMissingParameter(MissingServletRequestParameterException ex) {
+		return ResponseEntity.badRequest()
+			.body(ApiError.of(HttpStatus.BAD_REQUEST.value(), "Bad Request",
+					"Missing parameter " + ex.getParameterName()));
 	}
 
 	/** Returns 409. */

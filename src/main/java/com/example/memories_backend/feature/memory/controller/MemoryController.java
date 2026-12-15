@@ -1,5 +1,6 @@
 package com.example.memories_backend.feature.memory.controller;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 
@@ -64,6 +65,15 @@ public class MemoryController {
 			@RequestParam(defaultValue = "DATE_ADDED") MemorySort sortBy,
 			@RequestParam(defaultValue = "DESC") Sort.Direction order) {
 		return memoryService.getMemories(user.id(), true, filter, sortBy, order);
+	}
+
+	/** Lists the caller's non-hidden memories from earlier weeks, months and years of this date. 200; 400 missing or bad date. */
+	@Operation(summary = "List on-this-day memories")
+	@GetMapping("/on-this-day")
+	public List<MemoryResponse> getOnThisDayMemories(
+			@Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails user,
+			@RequestParam LocalDate date) {
+		return memoryService.getOnThisDayMemories(user.id(), date);
 	}
 
 	/** 200; 404 not found. */

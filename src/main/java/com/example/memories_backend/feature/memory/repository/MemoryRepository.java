@@ -1,5 +1,7 @@
 package com.example.memories_backend.feature.memory.repository;
 
+import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -7,6 +9,7 @@ import java.util.UUID;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 
 import com.example.memories_backend.feature.memory.entity.Memory;
 
@@ -24,4 +27,11 @@ public interface MemoryRepository extends JpaRepository<Memory, UUID> {
 
 	@EntityGraph(attributePaths = "tags")
 	Optional<Memory> findByIdAndUserId(UUID id, UUID userId);
+
+	@EntityGraph(attributePaths = "tags")
+	List<Memory> findByUserIdAndHiddenFalseAndMemoryForTimestampIn(UUID userId, Collection<LocalDate> dates,
+			Sort sort);
+
+	@Query("select min(m.memoryForTimestamp) from Memory m where m.user.id = :userId and m.hidden = false")
+	Optional<LocalDate> findEarliestMemoryDate(UUID userId);
 }
