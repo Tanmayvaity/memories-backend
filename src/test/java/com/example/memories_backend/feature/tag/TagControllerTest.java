@@ -163,7 +163,7 @@ class TagControllerTest {
 		create("alice@example.com", mine, "Travel");
 		create("bob@example.com", theirs, "Work");
 
-		mockMvc.perform(post("/api/tags/batch-delete").with(httpBasic("alice@example.com", PASSWORD))
+		mockMvc.perform(post("/api/tags/delete").with(httpBasic("alice@example.com", PASSWORD))
 				.contentType(MediaType.APPLICATION_JSON)
 				.content("{\"ids\":[\"" + mine + "\",\"" + theirs + "\",\"" + UUID.randomUUID() + "\"]}"))
 			.andExpect(status().isNoContent());
@@ -178,7 +178,7 @@ class TagControllerTest {
 		for (int i = 0; i < 101; i++) {
 			ids.append(i == 0 ? "" : ",").append('"').append(UUID.randomUUID()).append('"');
 		}
-		mockMvc.perform(post("/api/tags/batch-delete").with(httpBasic("alice@example.com", PASSWORD))
+		mockMvc.perform(post("/api/tags/delete").with(httpBasic("alice@example.com", PASSWORD))
 				.contentType(MediaType.APPLICATION_JSON).content("{\"ids\":[" + ids + "]}"))
 			.andExpect(status().isBadRequest())
 			.andExpect(jsonPath("$.fieldErrors.ids").exists());

@@ -7,7 +7,7 @@ import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
-/** Body of POST /api/tags/batch-delete. */
+/** Body of POST /api/tags/delete. */
 public record BatchDeleteTagsRequest(
 		@NotEmpty(message = "ids is required")
 		@Size(max = 100, message = "ids must hold at most 100 entries")

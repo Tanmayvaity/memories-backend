@@ -77,7 +77,7 @@ public class TagController {
 
 	/** Deletes up to 100 tags; unknown ids are skipped. 204; 400 invalid. */
 	@Operation(summary = "Delete several tags")
-	@PostMapping("/batch-delete")
+	@PostMapping("/delete")
 	public ResponseEntity<Void> batchDelete(
 			@Parameter(hidden = true) @AuthenticationPrincipal AppUserDetails user,
 			@Valid @RequestBody BatchDeleteTagsRequest request) {
